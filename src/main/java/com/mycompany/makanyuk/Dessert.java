@@ -26,6 +26,12 @@ public class Dessert extends Menu implements BisaDiskon {
         System.out.printf("[Dessert] %-12s | Harga: Rp %,10.0f | Stok: %-3d | Rasa: %s%n", 
                 getNama(), getHarga(), getStok(), rasa);
     }
+    
+    @Override
+    public String getInfoTeks() {
+        return String.format("[Dessert] %-12s | Harga: Rp %,10.0f | Stok: %-3d | Rasa: %s",
+                getNama(), getHarga(), getStok(), rasa);
+    }
 
     @Override
     public void caraPenyajian() {
