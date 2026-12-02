@@ -69,7 +69,13 @@ public abstract class Menu implements Serializable {
         System.out.printf("Menu: %-15s | Harga: Rp %,10.0f | Stok: %d%n", 
                 this.nama, this.harga, this.stok);
     }
-
+    
+    public String getInfoTeks() {
+        return String.format("Menu: %-15s | Harga: Rp %,10.0f | Stok: %d",
+                this.nama, this.harga, this.stok);
+    
+    }
+    
     public void caraPenyajian() {
         System.out.println("Disajikan secara standar oleh restoran.");
     }
