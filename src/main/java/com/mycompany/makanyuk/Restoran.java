@@ -28,6 +28,42 @@ public class Restoran {
         System.out.println("\n=== MENGINISIALISASI SISTEM " + namaRestoran.toUpperCase() + " ===");
         dapurUtama.infoDapur();
     }
+    
+    public String getNamaRestoran() {
+        return this.namaRestoran;
+    }
+
+    public int getJumlahPelanggan() {
+        return this.dataPelanggan.size();
+    }
+
+    public String getSemuaMenuTeks() {
+        if (daftarMenu.isEmpty()) {
+            return "Belum ada menu yang tersimpan di restoran.";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < daftarMenu.size(); i++) {
+            sb.append(i + 1).append(". ").append(daftarMenu.get(i).getInfoTeks()).append("\n");
+        }
+        return sb.toString();
+    }
+
+    public String cariMenuLiveTeks(String kataKunci) {
+        if (kataKunci == null || kataKunci.trim().isEmpty()) {
+            return getSemuaMenuTeks();
+        }
+        StringBuilder sb = new StringBuilder();
+        int nomor = 1;
+        for (Menu m : daftarMenu) {
+            if (m.getNama().toLowerCase().contains(kataKunci.trim().toLowerCase())) {
+                sb.append(nomor++).append(". ").append(m.getInfoTeks()).append("\n");
+            }
+        }
+        if (sb.length() == 0) {
+            return "Tidak ada menu yang cocok dengan kata kunci: \"" + kataKunci + "\"";
+        }
+        return sb.toString();
+    }
 
     public void simpanDataKeFile() {
         try (FileOutputStream fileKeluar = new FileOutputStream("data_makanyuk.dat");
