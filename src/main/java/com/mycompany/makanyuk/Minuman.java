@@ -26,6 +26,12 @@ public class Minuman extends Menu implements BisaDibungkus {
         System.out.printf("[Minuman] %-12s | Harga: Rp %,10.0f | Stok: %-3d | Ukuran: %s%n", 
                 getNama(), getHarga(), getStok(), ukuran);
     }
+    
+    @Override
+    public String getInfoTeks() {
+        return String.format("[Minuman] %-12s | Harga: Rp %,10.0f | Stok: %-3d | Ukuran: %s",
+                getNama(), getHarga(), getStok(), ukuran);
+    }
 
     @Override
     public void caraPenyajian() {
