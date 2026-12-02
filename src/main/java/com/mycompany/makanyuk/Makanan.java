@@ -29,6 +29,12 @@ public class Makanan extends Menu implements BisaDiskon, BisaDibungkus {
         System.out.printf("[Makanan] %-12s | Harga: Rp %,10.0f | Stok: %-3d | Level Pedas: %s%n", 
                 getNama(), getHarga(), getStok(), levelPedas);
     }
+    
+    @Override
+    public String getInfoTeks() {
+        return String.format("[Makanan] %-12s | Harga: Rp %,10.0f | Stok: %-3d | Pedas: %s",
+                getNama(), getHarga(), getStok(), levelPedas);
+    }
 
     @Override
     public void caraPenyajian() {
