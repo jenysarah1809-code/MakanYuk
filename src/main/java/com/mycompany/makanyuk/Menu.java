@@ -10,6 +10,7 @@ package com.mycompany.makanyuk;
  */
 
 import java.io.Serializable;
+import java.time.LocalDate;
 
 public abstract class Menu implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -17,6 +18,10 @@ public abstract class Menu implements Serializable {
     private String nama;
     private double harga;
     private int stok;
+    protected String kategori = "Umum";
+    protected LocalDate tanggalMasuk;
+    protected String sinopsis = "-";
+    protected boolean tersedia = true;
 
     public static int totalMenuDibuat = 0;
 
@@ -64,6 +69,37 @@ public abstract class Menu implements Serializable {
             this.stok = 0;
         }
     }
+    public String getKategori() {
+    return (kategori == null) ? "Umum" : kategori;
+    }
+
+    public void setKategori(String kategori) {
+    this.kategori = kategori;
+    }
+
+    public LocalDate getTanggalMasuk() {
+    return tanggalMasuk;
+    }
+
+    public void setTanggalMasuk(LocalDate tanggalMasuk) {
+    this.tanggalMasuk = tanggalMasuk;
+    }
+
+    public String getSinopsis() {
+    return (sinopsis == null || sinopsis.isBlank()) ? "-" : sinopsis;
+    }
+
+    public void setSinopsis(String sinopsis) {
+    this.sinopsis = sinopsis;
+    }
+
+    public boolean isTersedia() {
+    return tersedia;
+    }
+
+    public void setTersedia(boolean tersedia) {
+    this.tersedia = tersedia;
+    }
 
     public void tampilkanInfo() {
         System.out.printf("Menu: %-15s | Harga: Rp %,10.0f | Stok: %d%n", 
@@ -74,6 +110,15 @@ public abstract class Menu implements Serializable {
         return String.format("Menu: %-15s | Harga: Rp %,10.0f | Stok: %d",
                 this.nama, this.harga, this.stok);
     
+    }
+    public String getDetailLengkap() {
+    String tgl = (tanggalMasuk != null) ? tanggalMasuk.toString() : "-";
+    String status = tersedia ? "Tersedia dipesan" : "Tidak tersedia";
+    return getInfoTeks()
+            + "\nKategori     : " + getKategori()
+            + "\nTanggal Masuk: " + tgl
+            + "\nStatus       : " + status
+            + "\nCatatan      : " + getSinopsis();
     }
     
     public void caraPenyajian() {
