@@ -177,4 +177,54 @@ public class Restoran {
     public int getJumlahMenu() {
         return daftarMenu.size();
     }
+    
+    public void setNamaRestoran(String namaRestoran) {
+    this.namaRestoran = namaRestoran;
+    }
+
+    public boolean isIdPelangganTerdaftar(String id) {
+    return dataPelanggan.containsKey(id);
+    }
+
+    public ArrayList<Menu> getDaftarMenu() {
+    return this.daftarMenu;
+    }
+
+    public ArrayList<Pelanggan> getDaftarPelanggan() {
+    return new ArrayList<>(this.dataPelanggan.values());
+    }
+
+    public void hapusMenu(int index) {
+    if (index < 0 || index >= daftarMenu.size()) {
+        throw new IndexOutOfBoundsException("Indeks menu tidak valid.");
+    }
+    daftarMenu.remove(index);
+    Menu.totalMenuDibuat = daftarMenu.size();
+    }
+
+    public Menu cariMenuObjek(String nama) throws MenuTidakDitemukanException {
+    for (Menu m : daftarMenu) {
+        if (m.getNama().equalsIgnoreCase(nama.trim())) {
+            return m;
+        }
+    }
+    throw new MenuTidakDitemukanException(
+            "Menu dengan nama \"" + nama + "\" tidak terdaftar di sistem.");
+    }
+
+    public String bacaLogTransaksiTeks() {
+    File fileLog = new File("log_transaksi.txt");
+    if (!fileLog.exists()) {
+        return "Belum ada catatan transaksi pada log_transaksi.txt.";
+    }
+    StringBuilder sb = new StringBuilder();
+    try (Scanner mesinBaca = new Scanner(fileLog)) {
+        while (mesinBaca.hasNextLine()) {
+            sb.append(mesinBaca.nextLine()).append("\n");
+        }
+    } catch (FileNotFoundException e) {
+        return "Gagal membaca file log: " + e.getMessage();
+    }
+    return sb.toString();
+    }
 }
