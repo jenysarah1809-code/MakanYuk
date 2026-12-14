@@ -1,99 +1,105 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- */
-
-/**
- *
- * @author JENY SARAH C SILABAN
- */
 package com.mycompany.makanyuk;
 
-import java.io.IOException;
-import java.net.URL;
+import com.mycompany.makanyuk.controller.DashboardController;
+import com.mycompany.makanyuk.model.Restoran;
+import com.mycompany.makanyuk.view.DialogHelper;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
 import javafx.scene.control.Alert.AlertType;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCodeCombination;
+import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-import javafx.stage.WindowEvent;
 
+/**
+ * Kelas utama (Bootstrapper) aplikasi MakanYuk berbasis arsitektur MVC JavaFX.
+ *
+ * @author Jeny Sarah Chantika Silaban
+ * @version 2.0
+ */
 public class MakanYuk extends Application {
+
+    private static final String PATH_DASHBOARD_FXML = "/fxml/DashboardView.fxml";
+    private static final String USERNAME_ADMIN = "admin";
+    private static final String PASSWORD_ADMIN = "1234";
 
     private Restoran restonyaJeny;
     private Stage primaryStage;
     private Scene sceneLogin;
-    private Scene sceneDashboard;
-    private DashboardController dashboardController;
 
+    // [MVC - View/Bootstrapper & JavaFX]: Menyiapkan Stage/Scene login & DashboardView.fxml, menyuntikkan Restoran ke Controller, serta mengatur simpan otomatis.
     @Override
     public void start(Stage stage) {
         this.primaryStage = stage;
-
-        restonyaJeny = new Restoran("MakanYuk Resto Lampung");
-        restonyaJeny.bukaRestoran();
-        restonyaJeny.muatDataDariFile();
-
-        if (restonyaJeny.getJumlahMenu() == 0) {
-            try {
-                restonyaJeny.tambahMenu(new Makanan("Nasi Goreng", 25000, 10, "Level 2"));
-                restonyaJeny.tambahMenu(new Minuman("Es Teh Manis", 5000, 25, "Regular"));
-                restonyaJeny.tambahMenu(new Dessert("Pudding Coklat", 12000, 15, "Manis"));
-                restonyaJeny.tambahMenu(new Makanan("Ayam Geprek", 20000, 8, "Level 3"));
-            } catch (Exception e) {
-                DialogHelper.tampilkanAlert(AlertType.ERROR, "Error Inisialisasi", e.getMessage());
-            }
-        }
-
-        if (restonyaJeny.getJumlahPelanggan() == 0) {
-            restonyaJeny.tambahPelanggan(new Pelanggan("P001", "Jeny Sarah", "jeny@makanyuk.id"));
-            restonyaJeny.tambahPelanggan(new Pelanggan("P002", "Budi Santoso", "budi@makanyuk.id"));
-        }
-
-        sceneLogin = buatSceneLogin();
+        this.restonyaJeny = new Restoran("MakanYuk Resto Lampung");
 
         try {
-            URL fxmlUrl = getClass().getResource("/fxml/DashboardView.fxml");
-            if (fxmlUrl == null) {
-                throw new IOException("File DashboardView.fxml tidak ditemukan di resources.");
-            }
-            FXMLLoader loader = new FXMLLoader(fxmlUrl);
-            Parent rootDashboard = loader.load();
-            dashboardController = loader.getController();
-            sceneDashboard = new Scene(rootDashboard, 960, 660);
-        } catch (IOException e) {
-            DialogHelper.tampilkanAlert(AlertType.ERROR, "Gagal Memuat FXML",
-                    "Terjadi kesalahan saat memuat DashboardView.fxml", e.getMessage());
-            return;
+            restonyaJeny.muatDataDariFile();
+        } catch (Exception e) {
+            DialogHelper.tampilkanAlert(AlertType.WARNING, "Peringatan Muat Data",
+                    "Gagal memuat data awal dari berkas: " + e.getMessage());
         }
 
+        primaryStage.setOnCloseRequest(event -> {
+            try {
+                restonyaJeny.simpanDataKeFile();
+            } catch (Exception e) {
+                DialogHelper.tampilkanAlert(AlertType.ERROR, "Gagal Menyimpan",
+                        "Data gagal disimpan saat menutup aplikasi: " + e.getMessage());
+            }
+        });
+
+        this.sceneLogin = buatSceneLogin();
+        tampilkanLogin();
+        primaryStage.show();
+    }
+
+    private void tampilkanLogin() {
         primaryStage.setTitle("MakanYuk - Login Petugas");
         primaryStage.setScene(sceneLogin);
         primaryStage.setResizable(false);
         primaryStage.setMinWidth(420);
-        primaryStage.setMinHeight(320);
+        primaryStage.setMinHeight(330);
+        primaryStage.setWidth(420);
+        primaryStage.setHeight(330);
         primaryStage.centerOnScreen();
+    }
 
-        primaryStage.setOnCloseRequest((WindowEvent event) -> {
-            boolean yakinKeluar = DialogHelper.tampilkanKonfirmasi(
-                    "Konfirmasi Tutup Aplikasi",
-                    "Keluar dari MakanYuk",
-                    "Simpan data ke file (.dat) dan tutup aplikasi sekarang?");
-            if (!yakinKeluar) {
-                event.consume();
-            } else {
-                restonyaJeny.simpanDataKeFile();
-            }
-        });
+    private void tampilkanDashboard(String namaPetugas) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(PATH_DASHBOARD_FXML));
+            Parent root = loader.load();
 
-        primaryStage.show();
+            DashboardController controller = loader.getController();
+            controller.initData(restonyaJeny, namaPetugas, this::tampilkanLogin);
+
+            Scene sceneDashboard = new Scene(root, 960, 660);
+            sceneDashboard.getAccelerators().put(
+                    new KeyCodeCombination(KeyCode.S, KeyCombination.CONTROL_DOWN),
+                    controller::handleSimpanData
+            );
+
+            primaryStage.setTitle("MakanYuk - Dashboard Utama");
+            primaryStage.setScene(sceneDashboard);
+            primaryStage.setResizable(true);
+            primaryStage.setMinWidth(820);
+            primaryStage.setMinHeight(540);
+            primaryStage.centerOnScreen();
+        } catch (Exception e) {
+            DialogHelper.tampilkanAlert(AlertType.ERROR, "Kesalahan Memuat View",
+                    "Gagal memuat DashboardView.fxml: " + e.getMessage());
+        }
     }
 
     private Scene buatSceneLogin() {
@@ -113,19 +119,20 @@ public class MakanYuk extends Application {
         grid.setHgap(10);
         grid.setVgap(10);
 
-        Label lblUser = new Label("Username:");
-        lblUser.setStyle("-fx-text-fill: #F3B6B6; -fx-font-weight: bold;");
         TextField tfUser = new TextField();
         tfUser.setPromptText("Masukkan username...");
         tfUser.setPrefWidth(220);
-        tfUser.setStyle("-fx-background-color: white; -fx-text-fill: #1f2937;");
+        tfUser.setStyle("-fx-background-color: white;");
 
-        Label lblPass = new Label("Password:");
-        lblPass.setStyle("-fx-text-fill: #F3B6B6; -fx-font-weight: bold;");
         PasswordField pfPass = new PasswordField();
         pfPass.setPromptText("Masukkan password...");
         pfPass.setPrefWidth(220);
-        pfPass.setStyle("-fx-background-color: white; -fx-text-fill: #1f2937;");
+        pfPass.setStyle("-fx-background-color: white;");
+
+        Label lblUser = new Label("Username:");
+        lblUser.setStyle("-fx-text-fill: white; -fx-font-weight: bold;");
+        Label lblPass = new Label("Password:");
+        lblPass.setStyle("-fx-text-fill: white; -fx-font-weight: bold;");
 
         grid.add(lblUser, 0, 0);
         grid.add(tfUser, 1, 0);
@@ -138,7 +145,7 @@ public class MakanYuk extends Application {
 
         Button btnReset = new Button("Reset");
         btnReset.setPrefWidth(105);
-        btnReset.setStyle("-fx-background-color: #E29B6A; -fx-text-fill: #4a0b12; -fx-font-weight: bold;");
+        btnReset.setStyle("-fx-background-color: #E29B6A; -fx-text-fill: #8E1523; -fx-font-weight: bold;");
 
         HBox boxTombol = new HBox(12, btnMasuk, btnReset);
         boxTombol.setAlignment(Pos.CENTER);
@@ -149,28 +156,10 @@ public class MakanYuk extends Application {
         Runnable aksiLogin = () -> {
             String user = tfUser.getText().trim();
             String pass = pfPass.getText();
-
-            if (user.equalsIgnoreCase("admin") && pass.equals("1234")) {
+            if (user.equalsIgnoreCase(USERNAME_ADMIN) && pass.equals(PASSWORD_ADMIN)) {
                 tfUser.clear();
                 pfPass.clear();
-
-                dashboardController.initData(restonyaJeny, user, () -> {
-                    primaryStage.setTitle("MakanYuk - Login Petugas");
-                    primaryStage.setScene(sceneLogin);
-                    primaryStage.setResizable(false);
-                    primaryStage.setMinWidth(420);
-                    primaryStage.setMinHeight(330);
-                    primaryStage.setWidth(420);
-                    primaryStage.setHeight(330);
-                    primaryStage.centerOnScreen();
-                });
-
-                primaryStage.setTitle("MakanYuk - Dashboard Utama");
-                primaryStage.setScene(sceneDashboard);
-                primaryStage.setResizable(true);
-                primaryStage.setMinWidth(860);
-                primaryStage.setMinHeight(580);
-                primaryStage.centerOnScreen();
+                tampilkanDashboard(user);
             } else {
                 DialogHelper.tampilkanAlert(AlertType.ERROR, "Login Gagal",
                         "Username atau Password Salah",
